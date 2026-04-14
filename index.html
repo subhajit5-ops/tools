@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>Terminal Interface</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #00ff66;
+      --muted: #00cc55;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body {
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .frame {
+      min-height: calc(100vh - 32px);
+      border: 1px solid rgba(0,255,102,0.25);
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at top, rgba(0,255,102,0.08), transparent 35%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+      box-shadow: 0 0 24px rgba(0,255,102,0.08), inset 0 0 24px rgba(0,255,102,0.03);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(0,255,102,0.15);
+      background: rgba(0,255,102,0.03);
+      position: sticky;
+      top: 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0,255,102,0.65);
+    }
+
+    .title {
+      margin-left: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #terminal {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 16px;
+      min-height: calc(100vh - 86px);
+      overflow-wrap: anywhere;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.7ch;
+      animation: blink 0.8s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .frame {
+        min-height: calc(100vh - 20px);
+        border-radius: 10px;
+      }
+
+      #terminal {
+        font-size: 12px;
+        line-height: 1.45;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="frame">
+      <div class="topbar">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <div class="title">Connected Device Interface</div>
+      </div>
+      <div id="terminal" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const terminal = document.getElementById("terminal");
+
+    const lines = [
+      "[SYSTEM] Initializing interface...",
+      "[USB] External device connected",
+      "[CHECK] Reading device signature...",
+      "[OK] Driver response received",
+      "[SCAN] Searching directories...",
+      "[SCAN] Looking for target files...",
+      "[ACCESS] Session token requested...",
+      "[SYNC] Establishing link...",
+      "[PROCESS] Decoding packets...",
+      "[PROCESS] Verifying device map...",
+      "[INFO] Secure shell visual mode started...",
+      "[DONE] Display stream active..."
+    ];
+
+    let count = 0;
+
+    function scrollToBottom() {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function typeLine(text, i = 0, callback) {
+      if (i < text.length) {
+        terminal.textContent += text.charAt(i);
+        scrollToBottom();
+        setTimeout(() => typeLine(text, i + 1, callback), 24);
+      } else {
+        terminal.textContent += "\n";
+        scrollToBottom();
+        if (callback) callback();
+      }
+    }
+
+    function randomHex(len) {
+      const chars = "ABCDEF0123456789";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function addRandomData() {
+      const fake = `[DATA] 0x${randomHex(12)} :: ${randomHex(8)}`;
+      typeLine(fake, 0, () => setTimeout(addRandomData, 120));
+    }
+
+    function nextLine() {
+      if (count < lines.length) {
+        typeLine(lines[count], 0, () => {
+          count++;
+          setTimeout(nextLine, 280);
+        });
+      } else {
+        typeLine("[LIVE] Streaming terminal output...", 0, addRandomData);
+      }
+    }
+
+    nextLine();
+  </script>
+</body>
+</html>
